@@ -19,7 +19,7 @@ public class Main {
         ReportJsonSerializer serializer = new GsonPlayerSerializer();
 
         try (InputStream inputStream = StreamFactory.fromFile("nba_players_kata3.csv")){
-            OutputStream outputStream = StreamFactory.toFile("nbs_players_result.csv");
+            OutputStream outputStream = StreamFactory.toFile("nbs_players_result.json");
 
             List<Player> players = loader.load(inputStream);
             PlayerReport report = useCase.execute(players, loader.getTotalReadCount(), loader.getDiscardedCount());
