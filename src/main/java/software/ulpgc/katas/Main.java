@@ -3,6 +3,7 @@ package software.ulpgc.katas;
 import software.ulpgc.katas.architecture.domain.GenerateUserReportUseCase;
 import software.ulpgc.katas.architecture.model.UserReport;
 import software.ulpgc.katas.architecture.ports.in.UserLoader;
+import software.ulpgc.katas.infrastructure.ErrorReporter;
 import software.ulpgc.katas.infrastructure.GsonUserSerializer;
 import software.ulpgc.katas.infrastructure.HttpUserLoader;
 
