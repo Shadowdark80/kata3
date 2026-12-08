@@ -1,34 +1,35 @@
 package software.ulpgc.katas;
 
-import software.ulpgc.katas.architecture.domain.GeneratePlayerReportUseCase;
-import software.ulpgc.katas.architecture.model.Player;
-import software.ulpgc.katas.architecture.model.PlayerReport;
-import software.ulpgc.katas.architecture.ports.in.PlayerLoader;
-import software.ulpgc.katas.architecture.ports.out.ReportjsonSerializer;
-import software.ulpgc.katas.infrastructure.adapters.CsvPlayerLoader;
-import software.ulpgc.katas.infrastructure.adapters.GsonPlayerSerializer;
-import software.ulpgc.katas.infrastructure.adapters.StreamFactory;
+import software.ulpgc.katas.architecture.domain.GenerateUserReportUseCase;
+import software.ulpgc.katas.architecture.model.UserReport;
+import software.ulpgc.katas.architecture.ports.in.UserLoader;
+import software.ulpgc.katas.infrastructure.adapters.ErrorReporter;
+import software.ulpgc.katas.infrastructure.adapters.GsonUserSerializer;
+import software.ulpgc.katas.infrastructure.adapters.HttpUserLoader;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 
 public class Main {
-    static void main() {
-        PlayerLoader loader = new CsvPlayerLoader();
-        GeneratePlayerReportUseCase useCase = new GeneratePlayerReportUseCase();
-        ReportjsonSerializer serializer = new GsonPlayerSerializer();
 
-        try (InputStream inputStream = StreamFactory.fromFile("nba_players_kata3.csv")){
-            OutputStream outputStream = StreamFactory.toFile("nba_players_results.json");
+    private static final String DEFAULT_URL = "https://randomuser.me/api/?results=20&seed=kata3&inc=gender,name,email,dob,nat";
+    private static final String DEFAULT_OUTPUT = "users_report.json";
+    private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
-            List<Player> players = loader.load(inputStream);
-            PlayerReport report = useCase.execute(players, loader.getTotalReadCount(), loader.getDiscardedCount());
-            serializer.serializeToJson(report, outputStream);
-        } catch (IOException e) {
-            throw new RuntimeException("Error durante la ejecución: ", e);
+    public static void main(String[] args) {
+        UserLoader loader = new HttpUserLoader(args.length > 0 ? args[0] : DEFAULT_URL, TIMEOUT);
+        Path output = Path.of(args.length > 1 ? args[1] : DEFAULT_OUTPUT);
+        new ErrorReporter().run(() -> generate(loader, output));
+    }
+
+    private static void generate(UserLoader loader, Path output) throws IOException {
+        UserReport report = new GenerateUserReportUseCase().execute(loader.load());
+        try (OutputStream destination = Files.newOutputStream(output)) {
+            new GsonUserSerializer().serializeToJson(report, destination);
         }
+        System.out.println("Report written to " + output.toAbsolutePath());
     }
 }
