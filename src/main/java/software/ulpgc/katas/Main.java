@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 public class Main {
+
     private static final String DEFAULT_URL = "https://randomuser.me/api/?results=20&seed=kata3&inc=gender,name,email,dob,nat";
     private static final String DEFAULT_OUTPUT = "users_report.json";
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
