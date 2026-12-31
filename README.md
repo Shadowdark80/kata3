@@ -227,7 +227,7 @@ The automated tests also reproduce the same cases with **controlled data** and w
 
 ## 7. Explanatory video
 
-Video (max. 7 minutes):
+Video: **https://www.youtube.com/watch?v=yGgYAyaAsGg**
 
 ## 8. Kata repetitions
 
